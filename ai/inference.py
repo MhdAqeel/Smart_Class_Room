@@ -28,10 +28,10 @@ output_details = interpreter.get_output_details()
 cap = cv2.VideoCapture(0)
 
 if not cap.isOpened():
-    print("❌ Cannot open webcam")
+    print("ERROR: Cannot open webcam")
     exit()
 
-print("✅ Webcam started")
+print("Webcam started")
 print("Press Q to quit")
 
 while True:
@@ -39,9 +39,9 @@ while True:
     ret, frame = cap.read()
 
     if not ret:
-        print("❌ Failed to read frame from webcam")
+        print("ERROR: Failed to read frame from webcam")
         break
-    print("✅ Frame received")
+    print("Frame received")
     # Resize image
     img = cv2.resize(frame, (224, 224))
 

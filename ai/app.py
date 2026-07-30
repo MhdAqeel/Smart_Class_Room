@@ -1,4 +1,5 @@
 import os
+import time
 import cv2
 import numpy as np
 #import tensorflow as tf
@@ -57,16 +58,23 @@ CORS(app)
 
 
 # -----------------------------
-# Open Webcam
+# Open Webcam or Video Source
 # -----------------------------
-#cap = cv2.VideoCapture(0)
 VIDEO_PATH = os.path.join(BASE_DIR, "videos", "classroom.mp4")
-cap = cv2.VideoCapture(VIDEO_PATH)
-stream_cap = cv2.VideoCapture(VIDEO_PATH)
-if not cap.isOpened():
-    print("❌ Cannot open webcam")
+
+if os.path.exists(VIDEO_PATH):
+    cap = cv2.VideoCapture(VIDEO_PATH)
+    stream_cap = cv2.VideoCapture(VIDEO_PATH)
+    source_name = VIDEO_PATH
 else:
-    print("✅ Webcam started")
+    cap = cv2.VideoCapture(0)
+    stream_cap = cv2.VideoCapture(0)
+    source_name = "camera"
+
+if not cap.isOpened() or not stream_cap.isOpened():
+    print("ERROR: Cannot open video source")
+else:
+    print(f"Video source started: {source_name}")
 
 # -----------------------------
 # Home Route
@@ -157,20 +165,20 @@ def generate_frames():
 
         yield (
             b'--frame\r\n'
-            b'Content-Type: image/jpeg\r\n\r\n'
-            + frame +
-            b'\r\n'
+            b'Content-Type: image/jpeg\r\n'
+            b'Content-Length: ' + str(len(frame)).encode() + b'\r\n'
+            b'Cache-Control: no-store\r\n'
+            b'\r\n' + frame + b'\r\n'
         )
+        time.sleep(0.03)
 #---------------------//
 @app.route("/video_feed")
 def video_feed():
 
     return Response(
-
         generate_frames(),
-
-        mimetype="multipart/x-mixed-replace; boundary=frame"
-
+        mimetype="multipart/x-mixed-replace; boundary=frame",
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"}
     )
 
 # -----------------------------
@@ -178,159 +186,65 @@ def video_feed():
 # -----------------------------
 @app.route("/prediction")
 def prediction():
-
     ret, frame = cap.read()
 
-# Restart video when it reaches the end
     if not ret:
         cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
         ret, frame = cap.read()
-        frame_no = int(cap.get(cv2.CAP_PROP_POS_FRAMES))
-        print("Frame :", frame_no)
 
     if not ret:
         return jsonify({
-    "occupancy": "Video Error",
-    "students": 0,
-    "confidence": 0,
-    "ac": "OFF",
-    "temperature": "-",
-    "energySaving": False,
-    "time": datetime.now().strftime("%H:%M:%S")
-    })
+            "occupancy": "Video Error",
+            "students": 0,
+            "confidence": 0,
+            "ac": "OFF",
+            "temperature": "-",
+            "energySaving": False,
+            "time": datetime.now().strftime("%H:%M:%S")
+        })
 
-    # Resize image
-    #img = cv2.resize(frame, (224, 224))
-
-    # Convert BGR to RGB
-    #img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-
-    # Normalize
-    #img = img.astype(np.float32)
-    #img = img / 255.0
-
-    # HWC -> CHW
-    #img = np.transpose(img, (2, 0, 1))
-
-    # Add batch dimension
-    #img = np.expand_dims(img, axis=0)
-    #print("Image Shape :", img.shape)
-
-    # Run ONNX Runtime
-    #session.run([output_details], {input_details: img})
-
-    #prediction = interpreter.get_tensor(output_details[0]["index"])[0]
-    #prediction = session.run(
-    #[output_details],
-    #{input_details: img}
-    #)[0]
-
-    #print("Prediction Shape :", prediction.shape)
-    #print(prediction)
-
-    #prediction = prediction[0]
-    # Azure returns label directly
-
-    #label = prediction[0].upper()
-    #print("====================")
-    #print("Prediction :", prediction)
-    #print("Label :", label)
-    #print("====================")
-    #confidence = 100.0
     occupancy, person_count, predictions = predict_frame(frame)
-
     label = occupancy
     students = person_count
 
     if person_count > 0:
-        confidence = round(
-            max(p["probability"] for p in predictions) * 100,
-            2
-        )
+        confidence = round(max(p["probability"] for p in predictions) * 100, 2)
     else:
         confidence = 0
 
-#---------------------------
-    #class_id = np.argmax(prediction)
-
-    #label = labels[class_id]
-
-    #confidence = float(prediction[class_id] * 100)
-    # Azure ONNX returns the label directly
-
-    #label = prediction[0][0].upper()
-
-    #confidence = 100.0
-    # -----------------------------
-    # Student Count (Simulation)
-    # -----------------------------
-    #if label == "LOW":
-        #students = 3
-    #elif label == "MEDIUM":
-    #    students = 10
-    #else:
-    #    students = 20
     if person_count <= 2:
         ac = "OFF"
         temperature = "OFF"
         energySaving = True
-
     elif person_count <= 9:
         ac = "ON"
         temperature = "24°C"
         energySaving = True
-
     else:
         ac = "ON"
         temperature = "20°C"
         energySaving = False
 
-    # -----------------------------
-    # AC Recommendation
-    # -----------------------------
-    if person_count <= 2:
-            ac = "OFF"
-            temperature = "OFF"
-            energySaving = True
-    
-    elif person_count <= 9:
-            ac = "ON"
-            temperature = "24°C"
-            energySaving = True
-    
-    else:
-            ac = "ON"
-            temperature = "20°C"
-            energySaving = False
-    
-
     print(
-    f"Occupancy: {label} | "
-    f"Students: {students} | "
-    f"Confidence: {confidence:.2f}% | "
-    f"AC: {ac} | "
-    f"Temperature: {temperature}"
+        f"Occupancy: {label} | "
+        f"Students: {students} | "
+        f"Confidence: {confidence:.2f}% | "
+        f"AC: {ac} | "
+        f"Temperature: {temperature}"
     )
-    # Current Time
+
     currentTime = datetime.now().strftime("%H:%M:%S")
 
     return jsonify({
-
-    "occupancy": label,
-
-    "students": students,
-
-    "confidence": round(confidence, 2),
-
-    "ac": ac,
-
-    "temperature": temperature,
-
-    "energySaving": energySaving,
-
-    "time": currentTime
-
+        "occupancy": label,
+        "students": students,
+        "confidence": round(confidence, 2),
+        "ac": ac,
+        "temperature": temperature,
+        "energySaving": energySaving,
+        "time": currentTime
     })
+
 
 # -----------------------------
 # Run Flask
@@ -340,7 +254,8 @@ if __name__ == "__main__":
         app.run(
             host="0.0.0.0",
             port=5000,
-            debug=True
+            debug=False,
+            threaded=True
         )
     finally:
         cap.release()
