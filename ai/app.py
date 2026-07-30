@@ -26,7 +26,7 @@ CORS(app)
 # Load Labels
 # -----------------------------
 #BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
+#this is a commit message
 #with open(os.path.join(BASE_DIR, "model", "labels.txt"), "r") as f:
   #  labels = [line.strip().split(" ", 1)[1] for line in f]
 #with open(os.path.join(BASE_DIR, "model", "labels.txt"), "r") as f:
