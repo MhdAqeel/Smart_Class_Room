@@ -25,7 +25,7 @@ output_details = interpreter.get_output_details()
 # -----------------------------
 # Open Webcam
 # -----------------------------
-cap = cv2.VideoCapture(0)
+cap = cv2.VideoCapture("videos/classroom.mp4")
 
 if not cap.isOpened():
     print("ERROR: Cannot open webcam")
