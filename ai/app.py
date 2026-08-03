@@ -40,6 +40,19 @@ if not cap.isOpened():
 else:
     print(f"Video source started: {source_name}")
 
+# Video's real frame rate, used to pace playback so it matches normal speed
+# instead of being throttled by however long model inference takes.
+video_fps = cap.get(cv2.CAP_PROP_FPS)
+if not video_fps or video_fps <= 0:
+    video_fps = 25  # sensible fallback if the source doesn't report FPS (e.g. some cameras)
+FRAME_DELAY = 1.0 / video_fps
+
+# Only run the (comparatively slow) detection model every N frames.
+# Frames in between are still read and displayed at full speed, just
+# reusing the last known detections/annotations, since occupancy
+# doesn't meaningfully change frame-to-frame anyway.
+INFERENCE_EVERY_N_FRAMES = 5
+
 # -----------------------------
 # Shared state: one inference loop feeds both /prediction and /video_feed
 # so they always describe the exact same frame instead of drifting apart.
@@ -59,11 +72,20 @@ latest_state = {
 
 
 def inference_loop():
-    """Single background loop: reads one frame, runs detection once,
-    draws annotations, and stores everything in latest_state. Both
-    routes below just read latest_state instead of touching the
-    video source or the model directly."""
+    """Single background loop: reads frames at the video's real FPS so
+    playback looks normal, but only runs the (slow) detection model
+    every INFERENCE_EVERY_N_FRAMES frames. In between, the last known
+    detections are reused for annotation. Both routes below just read
+    latest_state instead of touching the video source or the model
+    directly."""
+    frame_count = 0
+    last_predictions = []
+    last_occupancy = "LOW"
+    last_person_count = 0
+
     while True:
+        loop_start = time.time()
+
         success, frame = cap.read()
 
         # Restart video when it ends
@@ -77,7 +99,13 @@ def inference_loop():
             time.sleep(0.5)
             continue
 
-        occupancy, person_count, predictions = predict_frame(frame)
+        frame_count += 1
+        run_inference = (frame_count % INFERENCE_EVERY_N_FRAMES == 1)
+
+        if run_inference:
+            last_occupancy, last_person_count, last_predictions = predict_frame(frame)
+
+        occupancy, person_count, predictions = last_occupancy, last_person_count, last_predictions
 
         if person_count > 0:
             confidence = round(max(p["probability"] for p in predictions) * 100, 2)
@@ -91,7 +119,8 @@ def inference_loop():
         else:
             ac, temperature, energy_saving = "ON", "20°C", False
 
-        # Draw annotations for the video stream
+        # Draw annotations for the video stream (reuses last detections
+        # on frames where inference didn't run, so boxes don't flicker)
         height, width, _ = frame.shape
         for p in predictions:
             box = p["boundingBox"]
@@ -111,10 +140,11 @@ def inference_loop():
 
         ret, buffer = cv2.imencode(".jpg", frame)
 
-        print(
-            f"Occupancy: {occupancy} | Students: {person_count} | "
-            f"Confidence: {confidence:.2f}% | AC: {ac} | Temperature: {temperature}"
-        )
+        if run_inference:
+            print(
+                f"Occupancy: {occupancy} | Students: {person_count} | "
+                f"Confidence: {confidence:.2f}% | AC: {ac} | Temperature: {temperature}"
+            )
 
         with state_lock:
             latest_state.update({
@@ -129,7 +159,13 @@ def inference_loop():
                 "error": None,
             })
 
-        time.sleep(0.03)
+        # Pace this loop to match the video's real playback speed,
+        # accounting for however long this iteration (incl. any
+        # inference) already took.
+        elapsed = time.time() - loop_start
+        sleep_time = FRAME_DELAY - elapsed
+        if sleep_time > 0:
+            time.sleep(sleep_time)
 
 
 threading.Thread(target=inference_loop, daemon=True).start()
