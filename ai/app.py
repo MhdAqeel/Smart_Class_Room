@@ -51,7 +51,7 @@ FRAME_DELAY = 1.0 / video_fps
 # Frames in between are still read and displayed at full speed, just
 # reusing the last known detections/annotations, since occupancy
 # doesn't meaningfully change frame-to-frame anyway.
-INFERENCE_EVERY_N_FRAMES = 5
+INFERENCE_EVERY_N_FRAMES = 25
 
 # -----------------------------
 # Shared state: one inference loop feeds both /prediction and /video_feed
