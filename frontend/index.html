@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Smart Classroom Dashboard</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎓 Smart Classroom Edge AI Dashboard</h1>
+    <div class="video-container">
+
+    <h2>🎥 Classroom Monitoring</h2>
+
+    <img
+        id="video"
+        src="/video_feed"
+        alt="Classroom Video"
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        crossorigin="anonymous">
+    <div id="video-error" style="display:none; color:#b91c1c; padding:16px;">Video stream could not be loaded. Please refresh the page.</div>
+
+</div>
+
+    <div class="dashboard">
+
+        <div class="card">
+            <h3>👥 Students</h3>
+            <p id="students">0</p>
+        </div>
+
+        <div class="card">
+            <h3>📊 Occupancy</h3>
+            <p id="occupancy">Loading...</p>
+        </div>
+
+        <div class="card">
+            <h3>🎯 Confidence</h3>
+            <p id="confidence">0%</p>
+        </div>
+
+        <div class="card">
+            <h3>❄ AC Status</h3>
+            <p id="ac">OFF</p>
+        </div>
+
+        <div class="card">
+            <h3>🌡 Temperature</h3>
+            <p id="temperature">--</p>
+        </div>
+
+        <div class="card">
+            <h3>⚡ Energy Saving</h3>
+            <p id="energySaving">--</p>
+        </div>
+
+    </div>
+
+    <div class="time-card">
+        🕒 Last Update :
+        <span id="time">--:--:--</span>
+    </div>
+
+</div>
+
+<script src="/script.js"></script>
+
+</body>
+
+</html>
