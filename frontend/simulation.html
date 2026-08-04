@@ -1,0 +1,62 @@
+<html>
+    <head>
+        <title>Edge AI AC Monitor</title>
+
+         <link rel="stylesheet" href="SCstyle.css">
+    </head>
+
+    <body>
+
+        <div class="container">
+
+            <header>
+                <h1>Smart Classroom <span>Edge AI Monitor</span></h1>
+            
+                <div class="live-badge">
+                    <div class="live-dot"></div>
+                    <span>ONLINE</span>
+                </div>
+
+            </header>
+
+            <div class="marquee-bar">
+                <a href="#">Welcome to the Simulation!</a>
+            </div>
+
+            <div class="grid">
+              
+            <div class="card occupancy-panel low" id="occupancy-panel">
+                <div class="card-title">Current Occupancy</div>
+                <div class="occupancy-level" id="occupancy-level">LOW</div>
+                <div class="people-count">
+                    <span class="num" id="people-count">0</span> people detected
+                </div>
+            </div>
+
+            <div class="card ac-panel">
+                <div class="card-title">Air Conditioning</div>
+                <div class="ac-state">
+                    <div class="ac-indicator off" id="ac-indicator"></div>
+                    <div class="ac-state-text off" id="ac-state-text">OFF</div>
+                </div>
+                <div class="ac-detail">
+                    <div class="ac-detail-item">
+                        <span class="ac-detail-label">Current Room Temperature</span>
+                        <span class="ac-detail-value muted" id="ac-temp">--°C</span>
+                    </div>
+                    <div class="ac-detail-item">
+                        <span class="ac-detail-label">Last Changed</span>
+                        <span class="ac-detail-value" id="ac-last-changed" style="font-size: 18px;">--</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    <div>    
+
+
+    </div> 
+            <script src="SC.js"></script>
+    </body>
+</html>
