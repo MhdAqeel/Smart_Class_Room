@@ -1,7 +1,6 @@
 async function loadPrediction() {
     try {
-       // const API = "http://localhost:5000/prediction";
-        const API = "/prediction";
+        const API = "http://localhost:5000/prediction";
         const response = await fetch(API);
         console.log(response.status);
         const data = await response.json();
@@ -13,7 +12,7 @@ async function loadPrediction() {
         occ.style.color = "green";
     }
     else if (data.occupancy === "MEDIUM") {
-        occ.style.color = "orange";
+        occ.style.color = "blue";
     }
     else {
         occ.style.color = "red";

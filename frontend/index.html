@@ -5,7 +5,7 @@
 
     <title>Smart Classroom Dashboard</title>
 
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="style.css">
 
 </head>
 
@@ -13,18 +13,29 @@
 
 <div class="container">
 
-    <h1>🎓 Smart Classroom Edge AI Dashboard</h1>
-    <div class="video-container">
+    <header>    
+        <h1>🎓 Smart Classroom Edge <span>AI</span> Dashboard</h1>
+        
+        <div class="live-badge">
+            <div class="live-dot"></div>
+            <span>ONLINE</span>
+        </div>
 
-    <h2>🎥 Classroom Monitoring</h2>
+    </header>
+    
+    <div class="monitor-section">
 
-    <img
-        id="video"
-        src="/video_feed"
-        alt="Classroom Video"
-        onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
-        crossorigin="anonymous">
-    <div id="video-error" style="display:none; color:#b91c1c; padding:16px;">Video stream could not be loaded. Please refresh the page.</div>
+        <div class="video-container">
+
+            <h2>🎥 Classroom Monitoring</h2>
+
+            <img
+                id="video"
+                src="http://localhost:5000/video_feed"
+                alt="Classroom Video">
+        </div>        
+
+    </div>    
 
 </div>
 
@@ -69,7 +80,7 @@
 
 </div>
 
-<script src="/script.js"></script>
+<script src="script.js"></script>
 
 </body>
 
